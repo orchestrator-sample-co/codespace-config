@@ -4,7 +4,8 @@
 # `codespace doctor --fix` runs it and nothing else does, so an install only happens when the
 # developer asked for one. Cwd is this directory, stdin is closed, and it never prompts.
 # What is already there at a good version is left alone. What it cannot install, it names
-# with an instruction and a non-zero exit.
+# with an instruction and a non-zero exit. What only a stack on this laptop needs (docker),
+# it notes.
 set -euo pipefail
 export HOMEBREW_NO_ASK=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 export PATH="$HOME/.local/bin:$PATH"
@@ -47,7 +48,8 @@ source "lib/uv-pin.sh"
 sample_co_uv_ensure 0.13.6
 uv --version
 
-command -v docker >/dev/null 2>&1 || {
-	>&2 echo "err: backend's database runs in docker: install Docker Desktop, then run codespace doctor --fix again"
-	exit 1
-}
+# Docker runs backend's database only in a stack on this laptop (`codespace stack create`
+# without -r): a remote stack's runs in its sandbox. So a laptop without it is said, and
+# doctor --fix still finishes, as backend's post-create says it again where it is needed.
+command -v docker >/dev/null 2>&1 \
+	|| >&2 echo "note: a stack on this laptop runs backend's database in docker: install Docker Desktop for one; a remote stack (-r) needs none"
